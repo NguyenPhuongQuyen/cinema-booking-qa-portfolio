@@ -1,0 +1,2424 @@
+{
+  "info": {
+    "_postman_id": "1af4815f-484f-4736-be77-dba170fdd8b2",
+    "name": "Cinema Booking API - QA Portfolio",
+    "description": "Personal QA portfolio collection containing only Nguyen Phuong Quyen's testing scope: Booking, Payment, and Cancellation. Account Management, Login/Permission testing owned by a teammate has been excluded. Hard-coded session cookies and host URLs were sanitized. All requests use {{base_url}}. Some scenarios depend on prepared application state, time conditions, and authenticated sessions, so this collection is evidence-oriented rather than a one-click production test suite.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Booking",
+      "description": "Personal testing scope: Booking TC1–TC14. Includes boundary, state/timeout, and concurrency scenarios.",
+      "item": [
+        {
+          "name": "TC1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// 1. Kiểm tra xem mã trạng thái trả về có đúng là 400 không\r",
+                  "pm.test(\"Trạng thái trả về phải là 400 Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "// 2. Kiểm tra xem cấu trúc JSON trả về có chữ \"error\" không\r",
+                  "pm.test(\"Status trong body phải là error\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"error\");\r",
+                  "});\r",
+                  "\r",
+                  "// 3. Kiểm tra thông báo lỗi có đúng nội dung không\r",
+                  "pm.test(\"Thông báo đúng nội dung ghế đã bị chọn\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.message).to.include(\"vừa có người khác nhanh tay chọn mất\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 108,\r\n    \"seats\": [\r\n        { \"id\": 6849, \"name\": \"A1\" }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "// Kiểm tra mã lỗi 400\r",
+                  "pm.test(\"TC - Ghế không thuộc suất chiếu: Trạng thái 400\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "// Kiểm tra nội dung thông báo lỗi\r",
+                  "pm.test(\"Thông báo đúng lỗi không thuộc suất chiếu\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.message).to.eql(\"Một số ghế không hợp lệ hoặc không thuộc suất chiếu này.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 45,\r\n    \"seats\": [\r\n        { \"id\": 999999, \"name\": \"Z10\" }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC3",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Cận biên 1 phút trước khi phim chiếu: Trạng thái 200 OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Hệ thống xác nhận đặt ghế thành công trước khi phim chiếu và chuyển hướng sang trang thanh toán\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"success\");\r",
+                  "    pm.expect(jsonData.redirect_url).to.include(\"/checkout\")\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  ""
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 61,\r\n    \"seats\": [\r\n        { \"id\": 3841, \"name\": \"A1\" }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Đặt ghế đúng giờ phim chiếu: Trạng thái 400 Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Thông báo đúng nội dung phim đã bắt đầu\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"error\");\r",
+                  "    pm.expect(jsonData.message).to.eql(\"Phim đã bắt đầu chiếu, không thể đặt vé.\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 108,\r\n    \"seats\": [\r\n        { \"id\": 6849, \"name\": \"A1\" }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC5",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Trễ 1 phút so với giờ phim chiếu: Trạng thái 400 Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Hệ thống khóa đặt vé sau khi phim chiếu\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"error\");\r",
+                  "    pm.expect(jsonData.message).to.include(\"không thể đặt vé\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 61,\r\n    \"seats\": [\r\n        { \"id\": 3842, \"name\": \"A2\" }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC6",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Không chọn ghế: Trạng thái 400 Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Thông báo yêu cầu chọn ít nhất 1 ghế\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"error\");\r",
+                  "    pm.expect(jsonData.message).to.eql(\"Vui lòng chọn ít nhất 1 ghế!\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 108,\r\n    \"seats\": []\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC7",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Chọn 1 ghế: Trạng thái 200 OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Hệ thống xác nhận đặt 1 ghế thành công và chuyển hướng sang trang thanh toán\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"success\");\r",
+                  "    pm.expect(jsonData.redirect_url).to.include(\"/checkout\")\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 61,\r\n    \"seats\": [\r\n        { \"id\": 3843, \"name\": \"A3\" }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC8",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Chọn 3 ghế: Trạng thái 200 OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Hệ thống xác nhận đặt 3 ghế thành công và chuyển hướng sang trang thanh toán\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"success\");\r",
+                  "    pm.expect(jsonData.redirect_url).to.include(\"/checkout\")\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 61,\r\n    \"seats\": [\r\n        { \"id\": 3849, \"name\": \"B1\" },\r\n        { \"id\": 3850, \"name\": \"B2\" },\r\n        { \"id\": 3851, \"name\": \"B3\" }\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC9",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Chọn 8 ghế: Trạng thái 200 OK\", function () {\r",
+                  "    pm.response.to.have.status(200);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Hệ thống xác nhận đặt đúng giới hạn 8 ghế thành công và chuyển hướng sang trang thanh toán\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"success\");\r",
+                  "    pm.expect(jsonData.redirect_url).to.include(\"/checkout\")\r",
+                  "\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 48,\r\n    \"seats\": [\r\n        {\"id\": 3009, \"name\": \"A1\"}, {\"id\": 3013, \"name\": \"A5\"},\r\n        {\"id\": 3010, \"name\": \"A2\"}, {\"id\": 3014, \"name\": \"A6\"},\r\n        {\"id\": 3011, \"name\": \"A3\"}, {\"id\": 3015, \"name\": \"A7\"},\r\n        {\"id\": 3012, \"name\": \"A4\"}, {\"id\": 3016, \"name\": \"A8\"}\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC10",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Chọn 9 ghế: Trạng thái 400 Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Thông báo lỗi khi chọn quá 8 ghế\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"error\");\r",
+                  "    pm.expect(jsonData.message).to.include(\"Chỉ được đặt tối đa 8 ghế\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 112,\r\n    \"seats\": [\r\n        {\"id\": 7117, \"name\": \"B5\"}, {\"id\": 7118, \"name\": \"B6\"},\r\n        {\"id\": 7119, \"name\": \"B7\"}, {\"id\": 7120, \"name\": \"B8\"},\r\n        {\"id\": 7121, \"name\": \"C1\"}, {\"id\": 7122, \"name\": \"C2\"},\r\n        {\"id\": 7123, \"name\": \"C3\"}, {\"id\": 7124, \"name\": \"C4\"},\r\n        {\"id\": 7125, \"name\": \"C5\"}\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC11",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC - Vượt giới hạn tích lũy: Trạng thái 400 Bad Request\", function () {\r",
+                  "    pm.response.to.have.status(400);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"Thông báo lỗi tổng số ghế tích lũy vượt quá 8\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    pm.expect(jsonData.status).to.eql(\"error\");\r",
+                  "    pm.expect(jsonData.message).to.include(\"Chỉ được đặt tối đa 8 ghế\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 47,\r\n    \"seats\": [\r\n        {\"id\": 2974, \"name\": \"B6\"}\r\n    ]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC12",
+          "description": "Seat-hold timeout scenario. TC12_A creates/validates the booking flow; TC12_B validates checkout behavior after the hold expires.",
+          "item": [
+            {
+              "name": "TC12_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"Kiểm tra nghiệp vụ Đặt ghế (Thành công / Thất bại)\", function () {\r",
+                      "    var jsonData;\r",
+                      "    try {\r",
+                      "        jsonData = pm.response.json();\r",
+                      "    } catch (e) {\r",
+                      "        pm.expect.fail(\"Lỗi: Server không trả về dữ liệu định dạng JSON!\");\r",
+                      "    }\r",
+                      "\r",
+                      "    if (pm.response.code === 200) {\r",
+                      "        pm.expect(jsonData.status).to.eql(\"success\", \"Trạng thái phải là success\");\r",
+                      "        pm.expect(jsonData.message).to.eql(\"Thành công\");\r",
+                      "        pm.expect(jsonData.redirect_url).to.include(\"/checkout\", \"Phải có link chuyển hướng sang thanh toán\");\r",
+                      "    } \r",
+                      "    \r",
+                      "\r",
+                      "    else if (pm.response.code === 400) {\r",
+                      "        pm.expect(jsonData.status).to.eql(\"error\", \"Trạng thái phải là error\");\r",
+                      "        \r",
+                      "        var validErrors = [\r",
+                      "            \"Vui lòng chọn ít nhất 1 ghế!\",\r",
+                      "            \"Suất chiếu không tồn tại.\",\r",
+                      "            \"Phim đã bắt đầu chiếu\",\r",
+                      "            \"Chỉ được đặt tối đa 8 ghế\",\r",
+                      "            \"vừa có người khác nhanh tay\"\r",
+                      "        ];\r",
+                      "        \r",
+                      "        var errorMsg = jsonData.message || \"\";\r",
+                      "        var isExpectedError = validErrors.some(msg => errorMsg.includes(msg));\r",
+                      "        \r",
+                      "        // Nếu câu thông báo trả về không nằm trong danh sách dự kiến, Postman sẽ báo lỗi đỏ kèm câu thông báo sai đó\r",
+                      "        pm.expect(isExpectedError, `Bắt được lỗi nhưng sai thông báo. Thông báo thực tế: '${errorMsg}'`).to.be.true;\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\": 61,\r\n    \"seats\": [{\"id\": 3842, \"name\": \"A2\"}]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC12_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// 1. Kiểm tra hệ thống có đá người dùng ra khỏi trang thanh toán không\r",
+                      "pm.test(\"TC12: Chuyển hướng khi hết hạn giữ ghế (200)\", function () {\r",
+                      "    pm.response.to.have.status(200);\r",
+                      "});\r",
+                      "\r",
+                      "// 2. Kiểm tra thông báo lỗi (Yêu cầu quan trọng nhất trong TC12)\r",
+                      "pm.test(\"TC12: Hiển thị đúng thông báo Hết hạn giữ ghế\", function () {\r",
+                      "     var responseText = pm.response.text();\r",
+                      "    pm.expect(responseText).to.include(\"Đã hết thời gian giữ ghế. Hệ thống sẽ quay lại trang chọn ghế!\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "followRedirects": true
+              },
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "12",
+                      "type": "text",
+                      "uuid": "46684cd6-fb95-477f-ac7b-c06f6aec7bc0"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/checkout",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "checkout"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC13",
+          "item": [
+            {
+              "name": "TC13_User1",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// 1. TRƯỜNG HỢP 1: Bị lỗi bảo mật (Chưa đăng nhập / Cookie hết hạn)\r",
+                      "if (pm.response.code === 401) {\r",
+                      "    pm.test(\"❌ LỖI BẢO MẬT: Session đã hết hạn, vui lòng F12 lấy lại mã mới!\", function () {\r",
+                      "        pm.response.to.have.status(401);\r",
+                      "        var htmlText = pm.response.text();\r",
+                      "        pm.expect(htmlText).to.include(\"Unauthorized\");\r",
+                      "    });\r",
+                      "} \r",
+                      "\r",
+                      "// 2. TRƯỜNG HỢP 2: Đăng nhập hợp lệ và đặt ghế thành công (User Thắng)\r",
+                      "else if (pm.response.code === 200) {\r",
+                      "    pm.test(\" KẾT QUẢ: Bạn là người đến trước và đặt ghế thành công!\", function () {\r",
+                      "        pm.response.to.have.status(200);\r",
+                      "        \r",
+                      "        var jsonData = pm.response.json();\r",
+                      "        pm.expect(jsonData.status).to.eql(\"success\");\r",
+                      "        pm.expect(jsonData.message).to.include(\"Thành công\");\r",
+                      "    });\r",
+                      "} \r",
+                      "\r",
+                      "// 3. TRƯỜNG HỢP 3: Đăng nhập hợp lệ nhưng bị chặn lại do chậm chân (User Thua)\r",
+                      "else if (pm.response.code === 400) {\r",
+                      "    pm.test(\" KẾT QUẢ: Hệ thống chặn thành công người đến sau do tranh chấp!\", function () {\r",
+                      "        pm.response.to.have.status(400);\r",
+                      "        \r",
+                      "        var jsonData = pm.response.json();\r",
+                      "        pm.expect(jsonData.status).to.eql(\"error\");\r",
+                      "        // Đảm bảo khớp với thông báo lỗi do hàm locking trả về trong dao.py\r",
+                      "        pm.expect(jsonData.message).to.include(\"vừa có người khác nhanh tay chọn mất\");\r",
+                      "    });\r",
+                      "} \r",
+                      "\r",
+                      "// 4. TRƯỜNG HỢP NGOẠI LỆ: Các lỗi hệ thống khác (500, 404, v.v...)\r",
+                      "else {\r",
+                      "    pm.test(\"CẢNH BÁO: Hệ thống trả về mã lỗi lạ: \" + pm.response.code, function () {\r",
+                      "        console.log(\"Nội dung phản hồi lỗi hệ thống:\", pm.response.text());\r",
+                      "    });\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              },
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Cookie",
+                    "value": "session={{user_1_session}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\":47,\r\n    \"seats\": [\r\n        {\"id\": \"2945\", \"name\": \"A1\"}\r\n        \r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC13_User2",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "// 1. TRƯỜNG HỢP 1: Bị lỗi bảo mật (Chưa đăng nhập / Cookie hết hạn)\r",
+                      "if (pm.response.code === 401) {\r",
+                      "    pm.test(\"❌ LỖI BẢO MẬT: Session đã hết hạn, vui lòng F12 lấy lại mã mới!\", function () {\r",
+                      "        pm.response.to.have.status(401);\r",
+                      "        var htmlText = pm.response.text();\r",
+                      "        pm.expect(htmlText).to.include(\"Unauthorized\");\r",
+                      "    });\r",
+                      "} \r",
+                      "\r",
+                      "// 2. TRƯỜNG HỢP 2: Đăng nhập hợp lệ và đặt ghế thành công (User Thắng)\r",
+                      "else if (pm.response.code === 200) {\r",
+                      "    pm.test(\" KẾT QUẢ: Bạn là người đến trước và đặt ghế thành công!\", function () {\r",
+                      "        pm.response.to.have.status(200);\r",
+                      "        \r",
+                      "        var jsonData = pm.response.json();\r",
+                      "        pm.expect(jsonData.status).to.eql(\"success\");\r",
+                      "        pm.expect(jsonData.message).to.include(\"Thành công\");\r",
+                      "    });\r",
+                      "} \r",
+                      "\r",
+                      "// 3. TRƯỜNG HỢP 3: Đăng nhập hợp lệ nhưng bị chặn lại do chậm chân (User Thua)\r",
+                      "else if (pm.response.code === 400) {\r",
+                      "    pm.test(\" KẾT QUẢ: Hệ thống chặn thành công người đến sau do tranh chấp!\", function () {\r",
+                      "        pm.response.to.have.status(400);\r",
+                      "        \r",
+                      "        var jsonData = pm.response.json();\r",
+                      "        pm.expect(jsonData.status).to.eql(\"error\");\r",
+                      "        // Đảm bảo khớp với thông báo lỗi do hàm locking trả về trong dao.py\r",
+                      "        pm.expect(jsonData.message).to.include(\"vừa có người khác nhanh tay chọn mất\");\r",
+                      "    });\r",
+                      "} \r",
+                      "\r",
+                      "// 4. TRƯỜNG HỢP NGOẠI LỆ: Các lỗi hệ thống khác (500, 404, v.v...)\r",
+                      "else {\r",
+                      "    pm.test(\"CẢNH BÁO: Hệ thống trả về mã lỗi lạ: \" + pm.response.code, function () {\r",
+                      "        console.log(\"Nội dung phản hồi lỗi hệ thống:\", pm.response.text());\r",
+                      "    });\r",
+                      "}"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableCookies": true
+              },
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Cookie",
+                    "value": "session={{user_2_session}}",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\":47,\r\n    \"seats\": [\r\n        {\"id\": \"2945\", \"name\": \"A1\"}\r\n        \r\n    ]\r\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC14",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC14: Kiểm tra đồng bộ Session trên nhiều tab\", function () {\r",
+                  "    var jsonData = pm.response.json();\r",
+                  "    var msg = jsonData.message;\r",
+                  "    var status = jsonData.status;\r",
+                  "    \r",
+                  "    pm.expect(status).to.eql(\"success\");\r",
+                  "    var isValidMessage = msg.includes(\"Thành công\") || msg.includes(\"Tiếp tục thanh toán\");\r",
+                  "    pm.expect(isValidMessage).to.be.true;\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TC14: Xác nhận mã phản hồi HTTP 200 (Không bị sập Server do đụng độ)\", function() {\r",
+                  "    pm.expect(pm.response.code).to.eql(200);\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n    \"showtime_id\": 144,\r\n    \"seats\": [\r\n        {\"id\": \"9153\", \"name\": \"A1\"}\r\n    ]\r\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/booking",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "booking"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Payment",
+      "description": "Personal testing scope: Payment TC1–TC7, including MoMo payment success, timeout/error handling, and seat-state verification.",
+      "item": [
+        {
+          "name": "TC1",
+          "item": [
+            {
+              "name": "TC1_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC1_A: Tạo link MoMo thành công\", function () {\r",
+                      "    // Vì Dev dùng lệnh redirect thẳng sang MoMo nên Status Code sẽ là 302 Found\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "\r",
+                      "    // Đoán xem hệ thống có chuyển hướng không\r",
+                      "    if (pm.response.code === 302) {\r",
+                      "        var targetUrl = pm.response.headers.get(\"Location\");\r",
+                      "        pm.expect(targetUrl).to.include(\"momo.vn\"); // Chuyển hướng sang MoMo thành công\r",
+                      "        console.log(\"Link thanh toán MoMo: \" + targetUrl);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "112",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/process_payment",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "process_payment"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC1_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC1_B: Hệ thống nhận kết quả từ MoMo và xuất vé thành công\", function () {\r",
+                      "    // Thành công hệ thống sẽ redirect (302) về trang chủ hoặc trả về 200\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "    console.log(\"Thanh toán thành công! Ghế chuyển sang trạng thái 'Đã đặt'.\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "112",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/momo_return?resultCode=0&orderId=DDN-12345&message=Success",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "momo_return"
+                  ],
+                  "query": [
+                    {
+                      "key": "resultCode",
+                      "value": "0",
+                      "type": "text"
+                    },
+                    {
+                      "key": "orderId",
+                      "value": "DDN-12345",
+                      "type": "text"
+                    },
+                    {
+                      "key": "message",
+                      "value": "Success",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC2",
+          "item": [
+            {
+              "name": "TC2_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC2_A: Tạo link MoMo thành công\", function () {\r",
+                      "    // Vì Dev dùng lệnh redirect thẳng sang MoMo nên Status Code sẽ là 302 Found\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "\r",
+                      "    // Đoán xem hệ thống có chuyển hướng không\r",
+                      "    if (pm.response.code === 302) {\r",
+                      "        var targetUrl = pm.response.headers.get(\"Location\");\r",
+                      "        pm.expect(targetUrl).to.include(\"momo.vn\"); // Chuyển hướng sang MoMo thành công\r",
+                      "        console.log(\"Link thanh toán MoMo: \" + targetUrl);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "112",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/process_payment",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "process_payment"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC2_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC2_B: Thanh toán phút cuối - Ghế phải chuyển sang Đã đặt\", function () {\r",
+                      "    // Lúc này lệnh return thành công gửi lên, hệ thống phải redirect (302) hoặc trả về 200\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "    console.log(\">>> Kết quả: Vé đã được xuất thành công đúng phút cuối cùng!\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Giả lập thời gian ngâm trên cổng MoMo\r",
+                      "const delayTime = 50000; \r",
+                      "\r",
+                      "console.log(`>>> Đang ngâm giao dịch trên cổng MoMo trong ${delayTime/1000} giây...`);\r",
+                      "\r",
+                      "const start = new Date().getTime();\r",
+                      "while (new Date().getTime() < start + delayTime) {\r",
+                      "    \r",
+                      "}\r",
+                      "\r",
+                      "console.log(\">>> Đã hết thời gian ngâm! Bấm xác nhận thanh toán trên ví MoMo.\");"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "112",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/momo_return?resultCode=0&orderId=DDN-12345&message=Success",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "momo_return"
+                  ],
+                  "query": [
+                    {
+                      "key": "resultCode",
+                      "value": "0"
+                    },
+                    {
+                      "key": "orderId",
+                      "value": "DDN-12345"
+                    },
+                    {
+                      "key": "message",
+                      "value": "Success"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC3",
+          "item": [
+            {
+              "name": "TC3_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC3_A: Tạo link MoMo thành công\", function () {\r",
+                      "    // Vì Dev dùng lệnh redirect thẳng sang MoMo nên Status Code sẽ là 302 Found\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "\r",
+                      "    // Đoán xem hệ thống có chuyển hướng không\r",
+                      "    if (pm.response.code === 302) {\r",
+                      "        var targetUrl = pm.response.headers.get(\"Location\");\r",
+                      "        pm.expect(targetUrl).to.include(\"momo.vn\"); // Chuyển hướng sang MoMo thành công\r",
+                      "        console.log(\"Link thanh toán MoMo: \" + targetUrl);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "112",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/process_payment",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "process_payment"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC3_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC3: Xác nhận hệ thống phản hồi an toàn (200 hoặc 302)\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC3: Thông báo: Phiên giao dịch đã hết hạn hoặc không tồn tại!\", function () {\r",
+                      "    // Lấy toàn bộ nội dung text trả về (bao gồm cả giao diện HTML)\r",
+                      "    var responseBodyText = pm.response.text();\r",
+                      "    \r",
+                      "    // Kiểm tra xem có chứa câu flash message của Dev không\r",
+                      "    pm.expect(responseBodyText).to.include(\"Phiên giao dịch đã hết hạn hoặc không tồn tại!\");\r",
+                      "    \r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      ""
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "112",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/momo_return?resultCode=0&orderId=DDN-12345&message=Giao+dich+da+het+han",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "momo_return"
+                  ],
+                  "query": [
+                    {
+                      "key": "resultCode",
+                      "value": "0"
+                    },
+                    {
+                      "key": "orderId",
+                      "value": "DDN-12345"
+                    },
+                    {
+                      "key": "message",
+                      "value": "Giao+dich+da+het+han"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC4",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC4_NghiepVu: Hệ thống phát hiện chưa chọn ghế và điều hướng an toàn\", function () {\r",
+                  "    // Vì Dev dùng lệnh redirect nên Postman bốc giao diện trang đích về thành công (Mã 200 OK)\r",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TC4_NghiepVu: Xác nhận trả về giao diện trang đặt ghế (Booking)\", function () {\r",
+                  "    var responseHTML = pm.response.text();\r",
+                  "    \r",
+                  "    // Kiểm tra xem nội dung HTML trả về có phải là giao diện trang chủ/trang đặt ghế không\r",
+                  "    // (Bằng cách check sự tồn tại của thẻ html hoặc tiêu đề trang)\r",
+                  "    pm.expect(responseHTML).to.include(\"Chọn ghế\");\r",
+                  "\r",
+                  "});\r",
+                  "pm.test(\"Hiển thị thông báo chưa chọn ghế mà vào trang thanh toán\", function() {\r",
+                  "    var responseBodyText = pm.response.text();\r",
+                  "    \r",
+                  "    // Kiểm tra xem có chứa câu flash message của Dev không\r",
+                  "    pm.expect(responseBodyText).to.include(\"bạn chưa chọn ghế\");\r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "showtime_id",
+                  "value": "112",
+                  "type": "text",
+                  "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/checkout",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "checkout"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "TC5",
+          "item": [
+            {
+              "name": "TC5_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC2_A: Tạo link MoMo thành công\", function () {\r",
+                      "    // Vì Dev dùng lệnh redirect thẳng sang MoMo nên Status Code sẽ là 302 Found\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "\r",
+                      "    // Đoán xem hệ thống có chuyển hướng không\r",
+                      "    if (pm.response.code === 302) {\r",
+                      "        var targetUrl = pm.response.headers.get(\"Location\");\r",
+                      "        pm.expect(targetUrl).to.include(\"momo.vn\"); // Chuyển hướng sang MoMo thành công\r",
+                      "        console.log(\"Link thanh toán MoMo: \" + targetUrl);\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "144",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/process_payment",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "process_payment"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC5_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC5: Hệ thống xử lý chuyển hướng an toàn khi giao dịch lỗi\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC5: Bắt thông báo lỗi 'Giao dịch thất bại'\", function () {\r",
+                      "    var responseHTML = pm.response.text();\r",
+                      "\r",
+                      "    pm.expect(responseHTML).to.include(\"Giao dịch thất bại hoặc đã bị hủy\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "144",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/momo_return?resultCode=1006&orderId=DDN-12345&message=Transaction+denied",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "momo_return"
+                  ],
+                  "query": [
+                    {
+                      "key": "resultCode",
+                      "value": "1006"
+                    },
+                    {
+                      "key": "orderId",
+                      "value": "DDN-12345"
+                    },
+                    {
+                      "key": "message",
+                      "value": "Transaction+denied"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC5_C",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC5_Check: Hệ thống phản hồi API kiểm tra ghế thành công\", function () {\r",
+                      "    pm.expect(pm.response.code).to.eql(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC5_Check: Xác nhận trạng thái ghế sau khi thanh toán lỗi\", function () {\r",
+                      "    var jsonData = pm.response.json();\r",
+                      " \r",
+                      "    pm.expect(jsonData.message).to.include(\"Tiếp tục thanh toán\"); \r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "file",
+                  "file": {}
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC6",
+          "item": [
+            {
+              "name": "TC6_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC6_A: Tạo link MoMo thành công\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "\r",
+                      "    // Đoán xem hệ thống có chuyển hướng không\r",
+                      "    if (pm.response.code === 302) {\r",
+                      "        var targetUrl = pm.response.headers.get(\"Location\");\r",
+                      "        pm.expect(targetUrl).to.include(\"momo.vn\"); // Chuyển hướng sang MoMo thành công\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "144",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/process_payment",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "process_payment"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC6_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC6: Hệ thống nhận diện hủy giao dịch và điều hướng về trang chủ\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC6: Bắt đúng thông báo 'Giao dịch bị từ chối bởi người dùng'\", function () {\r",
+                      "    var responseHTML = pm.response.text();\r",
+                      "    \r",
+                      "    pm.expect(responseHTML).to.include(\"Giao dịch bị từ chối bởi người dùng\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "144",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/momo_return?resultCode=1006&orderId=DDN-12345&message=Giao+dịch+bị+từ+chối+bởi+người+dùng",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "momo_return"
+                  ],
+                  "query": [
+                    {
+                      "key": "resultCode",
+                      "value": "1006"
+                    },
+                    {
+                      "key": "orderId",
+                      "value": "DDN-12345"
+                    },
+                    {
+                      "key": "message",
+                      "value": "Giao+dịch+bị+từ+chối+bởi+người+dùng"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC6_C",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC6: API kiểm tra ghế hoạt động tốt (Mã 200)\", function () {\r",
+                      "    pm.expect(pm.response.code).to.eql(200);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC6: Xác nhận ghế vẫn 'Đang giữ' và cho phép 'Tiếp tục thanh toán'\", function () {\r",
+                      "    var jsonData = pm.response.json();\r",
+                      "\r",
+                      "    pm.expect(jsonData.message).to.include(\"Tiếp tục thanh toán\"); \r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\": 144,\r\n    \"seats\": [\r\n        {\"id\": \"9159\", \"name\": \"A7\"}\r\n    ]\r\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC7",
+          "item": [
+            {
+              "name": "TC7_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC7_A: Tạo link MoMo thành công\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "\r",
+                      "    // Đoán xem hệ thống có chuyển hướng không\r",
+                      "    if (pm.response.code === 302) {\r",
+                      "        var targetUrl = pm.response.headers.get(\"Location\");\r",
+                      "        pm.expect(targetUrl).to.include(\"momo.vn\"); // Chuyển hướng sang MoMo thành công\r",
+                      "    }\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/x-www-form-urlencoded",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "144",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/process_payment",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "process_payment"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC7_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC7: Hệ thống điều hướng an toàn\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC7: Bắt đúng thông báo 'Phiên giao dịch đã hết hạn'\", function () {\r",
+                      "    var responseHTML = pm.response.text();\r",
+                      "    pm.expect(responseHTML).to.include(\"Phiên giao dịch đã hết hạn hoặc không tồn tại!\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                },
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "exec": [
+                      "// Lệnh tự động xóa sạch Cookie để giả lập tình huống Session đã chết do quá 10 phút\r",
+                      "const jar = pm.cookies.jar();\r",
+                      "jar.clear(pm.request.url, function (error) {\r",
+                      "    console.log(\">>> Đã dọn sạch Session! Hệ thống sẽ hiểu là thời gian giữ ghế đã hết.\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "protocolProfileBehavior": {
+                "disableBodyPruning": true
+              },
+              "request": {
+                "method": "GET",
+                "header": [],
+                "body": {
+                  "mode": "urlencoded",
+                  "urlencoded": [
+                    {
+                      "key": "showtime_id",
+                      "value": "144",
+                      "type": "text",
+                      "uuid": "432eac9b-ca97-4ddf-bdf4-f6deec71760c"
+                    },
+                    {
+                      "key": "payment",
+                      "value": "momo",
+                      "type": "text",
+                      "uuid": "2e0d26aa-61a1-402c-8987-2daa90dbab1b"
+                    }
+                  ]
+                },
+                "url": {
+                  "raw": "{{base_url}}/momo_return?resultCode=1006&orderId=DDN-12345&message=Giao+dịch+đã+hết+hạn",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "momo_return"
+                  ],
+                  "query": [
+                    {
+                      "key": "resultCode",
+                      "value": "1006"
+                    },
+                    {
+                      "key": "orderId",
+                      "value": "DDN-12345"
+                    },
+                    {
+                      "key": "message",
+                      "value": "Giao+dịch+đã+hết+hạn"
+                    }
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC7_C",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC7: Trạng thái ghế là 'Trống' - Cho phép người khác chọn lại\", function () {\r",
+                      "    var jsonData = pm.response.json();\r",
+                      "\r",
+                      "    var responseText = pm.response.text();\r",
+                      "    pm.expect(responseText).to.not.include(\"Tiếp tục thanh toán\");\r",
+                      "    pm.expect(responseText).to.not.include(\"đang được giữ\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\": 144,\r\n    \"seats\": [\r\n        {\"id\": \"9162\", \"name\": \"B2\"}\r\n    ]\r\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cancellation",
+      "item": [
+        {
+          "name": "TC1",
+          "item": [
+            {
+              "name": "TC1_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC1: Hệ thống tiếp nhận lệnh hủy và điều hướng an toàn\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC1: Hệ thống xác nhận giờ hợp lệ và báo 'Hủy vé thành công'\", function () {\r",
+                      "    var responseHTML = pm.response.text();\r",
+                      "    // Bắt chính xác câu thông báo flash của Dev khi hủy đúng luật\r",
+                      "    pm.expect(responseHTML).to.include(\"Đã hủy vé thành công\");\r",
+                      "\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{base_url}}/cancel-booking/12",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cancel-booking",
+                    "12"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC1_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC1: Trạng thái ghế đã chuyển về 'Trống' trên sơ đồ\", function () {\r",
+                      "    var responseText = pm.response.text();\r",
+                      "\r",
+                      "    pm.expect(responseText).to.not.include(\"Tiếp tục thanh toán\");\r",
+                      "    pm.expect(responseText).to.not.include(\"đang được giữ\");\r",
+                      "    pm.expect(responseText).to.not.include(\"đã có người đặt\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\": 144,\r\n    \"seats\": [\r\n        {\"id\": \"9163\", \"name\": \"B3\"}\r\n    ]\r\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC2",
+          "item": [
+            {
+              "name": "TC2_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC2: Hệ thống tiếp nhận lệnh hủy nhưng KHÔNG cho phép hủy\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC2: Bắt đúng thông báo từ chối hủy vé của hệ thống\", function () {\r",
+                      "    var responseHTML = pm.response.text();\r",
+                      "    \r",
+                      "    pm.expect(responseHTML).to.include(\"Chỉ được hủy vé trước giờ chiếu ít nhất 2 tiếng!\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "file",
+                  "file": {}
+                },
+                "url": {
+                  "raw": "{{base_url}}/cancel-booking/15",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cancel-booking",
+                    "15"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC2_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC2: Xác nhận trạng thái vé vẫn là 'Đã đặt' hoặc 'Đang giữ', ghế KHÔNG bị giải phóng\", function () {\r",
+                      "    pm.response.to.have.status(400);\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\": 48,\r\n    \"seats\": [\r\n        {\"id\": \"3009\", \"name\": \"A1\"}\r\n    ]\r\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC3",
+          "item": [
+            {
+              "name": "TC3_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC3: Hệ thống tiếp nhận lệnh hủy và xử lý an toàn\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC3: Bắt đúng thông báo từ chối hủy vé do < 2 giờ\", function () {\r",
+                      "    var responseHTML = pm.response.text();\r",
+                      "    \r",
+                      "    pm.expect(responseHTML).to.include(\"Chỉ được hủy vé trước giờ chiếu ít nhất 2 tiếng!\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{base_url}}/cancel-booking/16",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cancel-booking",
+                    "16"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC3_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC3: Xác nhận trạng thái vé vẫn là 'Đã đặt', ghế KHÔNG bị nhả ra\", function () {\r",
+                      "    var jsonData = pm.response.json();\r",
+                      "    var msg = jsonData.message;\r",
+                      "\r",
+                      "    // Bắt thông báo báo ghế đã có chủ\r",
+                      "    pm.expect(msg).to.include(\"vừa có người khác nhanh tay chọn mất\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\": 208,\r\n    \"seats\": [\r\n        {\"id\": \"13249\", \"name\": \"A1\"}\r\n    ]\r\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC4",
+          "item": [
+            {
+              "name": "TC4_A",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC4: Hệ thống không cho phép hủy vé đã qua cổng\", function () {\r",
+                      "    pm.expect(pm.response.code).to.be.oneOf([200, 302]);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC4: Bắt đúng thông báo chặn hủy do vé đã check-in\", function () {\r",
+                      "    var responseHTML = pm.response.text();\r",
+                      "    \r",
+                      "    pm.expect(responseHTML).to.include(\"Không thể hủy vé đã được check-in!\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                  "mode": "raw",
+                  "raw": ""
+                },
+                "url": {
+                  "raw": "{{base_url}}/cancel-booking/17",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "cancel-booking",
+                    "17"
+                  ]
+                }
+              },
+              "response": []
+            },
+            {
+              "name": "TC4_B",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "exec": [
+                      "pm.test(\"TC4_B: Khẳng định lệnh hủy vô hiệu hóa (Mã 400 Bad Request)\", function () {\r",
+                      "    pm.expect(pm.response.code).to.eql(400);\r",
+                      "});\r",
+                      "\r",
+                      "pm.test(\"TC4_B: Ghế vẫn thuộc về khách hàng, KHÔNG bị nhả ra 'Trống'\", function () {\r",
+                      "    var jsonData = pm.response.json();\r",
+                      "    var msg = jsonData.message;\r",
+                      "    \r",
+                      "    pm.expect(msg).to.include(\"vừa có người khác nhanh tay chọn mất\");\r",
+                      "});"
+                    ],
+                    "type": "text/javascript",
+                    "packages": {},
+                    "requests": {}
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\r\n    \"showtime_id\": 112,\r\n    \"seats\": [\r\n        {\"id\": \"7113\", \"name\": \"B1\"}\r\n    ]\r\n}"
+                },
+                "url": {
+                  "raw": "{{base_url}}/api/booking",
+                  "host": [
+                    "{{base_url}}"
+                  ],
+                  "path": [
+                    "api",
+                    "booking"
+                  ]
+                }
+              },
+              "response": []
+            }
+          ]
+        },
+        {
+          "name": "TC5",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"TC5: Hệ thống chặn hủy vé trái phép \", function () {\r",
+                  "    var responseHTML = pm.response.text();\r",
+                  "    \r",
+                  "    pm.expect(responseHTML).to.not.include(\"Đã hủy vé thành công\");\r",
+                  "    pm.expect(responseHTML).to.include(\"Đơn hàng không tồn tại!\");\r",
+                  "});\r",
+                  "\r",
+                  "pm.test(\"TC5: Chuyển hướng về trang Tickets\", function() {\r",
+                  "    pm.expect(pm.response.code).to.eql(200); \r",
+                  "});"
+                ],
+                "type": "text/javascript",
+                "packages": {},
+                "requests": {}
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/cancel-booking/18",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "cancel-booking",
+                "18"
+              ]
+            }
+          },
+          "response": []
+        }
+      ],
+      "description": "Personal testing scope: Cancellation TC1–TC5, including time boundaries, checked-in restrictions, invalid orders, and post-cancellation seat-state checks."
+    }
+  ]
+}
