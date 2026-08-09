@@ -13,12 +13,11 @@ This was a team academic project. My individual testing scope covered
 | My scope | Booking | 14 | Designed and executed by me |
 | My scope | Payment | 7 | Designed and executed by me |
 | My scope | Cancellation | 5 | Designed and executed by me |
-| **My total** | **3 modules** | **26** | **Claimed in this portfolio** |
+| **My total** | **3 modules** | **26** | **My individual contribution** |
 | Team member scope | Account Management | 26 | Not my individual work |
 
-The complete team test suite contained **52 test cases**.
-My individual contribution was **26 test cases across Booking, Payment,
-and Cancellation**.
+The full team test suite contained **52 test cases**.
+My individual contribution was **26 test cases across Booking, Payment, and Cancellation**.
 
 > **Portfolio scope:** Only my work on Booking, Payment, and Cancellation
 > is presented and claimed as individual testing experience.
@@ -58,8 +57,7 @@ and Cancellation**.
 The following techniques were applied within my testing scope:
 
 - **Equivalence Partitioning (EP)** — valid and invalid seat-count partitions
-- **Boundary Value Analysis (BVA)** — including 0/1 and 8/9 seat boundaries
-  and time-based cutoffs
+- **Boundary Value Analysis (BVA)** — including 0/1 and 8/9 seat boundaries and time-based cutoffs
 - **State Transition Testing** — seat states and timeout-related workflows
 - **Concurrency Testing** — simultaneous seat-selection scenarios
 
