@@ -1,30 +1,50 @@
 # Bug Report — MoMo Payment Expiration Handling
 
 ## Module
+
 Payment
 
 ## Related Test Case
+
 Payment TC7
 
 ## Summary
-The system did not correctly handle the expected expiration behavior in the MoMo payment flow after the allowed payment window.
+
+The system did not correctly handle the expected payment-expiration behavior
+when the MoMo transaction was cancelled after the allowed 10-minute payment window.
 
 ## Preconditions
+
 - A valid booking has been created.
 - MoMo is selected as the payment method.
-- The payment session reaches the configured expiration condition.
+- The user proceeds to the MoMo payment flow.
+- The 10-minute payment window has expired.
 
 ## Steps to Reproduce
-To be completed based on the original executed test case and testing evidence.
+
+1. Create a valid booking and proceed to checkout.
+2. Select MoMo as the payment method.
+3. Initiate the MoMo payment transaction.
+4. Allow the payment session to exceed the 10-minute payment window.
+5. Cancel or return from the MoMo payment flow after the session has expired.
+6. Observe the system response and payment-expiration handling.
 
 ## Expected Result
-The system should detect and handle the expired payment session according to the specified business rule.
+
+The system should recognize the expired payment session and display the expected
+expiration message according to the payment business rule.
 
 ## Actual Result
-The expected payment-session expiration handling was not observed.
+
+The system did not return the expected payment-expiration handling behavior
+in the executed test scenario.
 
 ## Status
+
 Reproducible in the executed academic test scenario.
 
 ## Notes
-No formal severity level is claimed because the project did not perform an official defect severity triage.
+
+- This issue corresponds to Payment TC7 in the original test workbook.
+- No formal severity level is claimed because the academic project did not perform
+  an official defect severity triage.
