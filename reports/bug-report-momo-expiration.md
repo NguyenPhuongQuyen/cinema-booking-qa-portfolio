@@ -46,5 +46,6 @@ Reproducible in the executed academic test scenario.
 ## Notes
 
 - This issue corresponds to Payment TC7 in the original test workbook.
+- The test case was recorded as the single failed test within my 26-test-case scope.
 - No formal severity level is claimed because the academic project did not perform
   an official defect severity triage.
